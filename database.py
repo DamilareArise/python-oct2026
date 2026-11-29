@@ -64,6 +64,7 @@ query = "TRUNCATE TABLE users"
 # 2. Database manipulation language (DML): used to manipulate data within the database (e.g INSERT, UPDATE, DELETE)
 # pip install pwinput
 import hashlib, os, pwinput as pw, random as rd
+import hmac
 
 
 def set_password():
@@ -98,7 +99,7 @@ def register():
     cursor.execute(query, values)
     print("Registration successful")
     
-register()
+# register()
 
 # query = "UPDATE users SET fullname = %s WHERE id = %s"
 # values = ("Ebunoluwa Shoyemi", 1)
@@ -113,3 +114,50 @@ register()
 
 # 3. Database query language (DQL): used to query and retrieve data from the database (e.g SELECT)
 
+# query = "SELECT * FROM users"
+query = "SELECT fullname, account_no, balance FROM users"
+# cursor.execute(query)
+# data = cursor.fetchall()
+# print(data)
+
+# query = "SELECT * FROM users WHERE email=%s"
+# value = ("john@gmail.com",)
+# cursor.execute(query, value)
+# data = cursor.fetchone()
+# print(data)
+
+def verify_password(password, hash, salt):
+    salt_byte = bytes.fromhex(salt)
+    new_hash = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode(),
+            salt_byte,
+            500_000
+        )
+    
+    res = hmac.compare_digest(new_hash.hex(), hash)
+    return res
+
+
+def login():
+    email = input("Email: ")
+    password = pw.pwinput()
+    
+    query = "SELECT * FROM users WHERE email=%s"
+    value = (email,)
+    cursor.execute(query, value)
+    data = cursor.fetchone()
+    if not data:
+        print("Email or Password is incorrect")
+        
+    else:
+        # print(data)
+        
+        hash = data[3]
+        salt = data[4]
+        if verify_password(password, hash, salt):
+            print("Login successful")
+        else:
+            print("Email or Password is incorrect")
+    
+login()
