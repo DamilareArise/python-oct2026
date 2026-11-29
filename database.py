@@ -160,4 +160,11 @@ def login():
         else:
             print("Email or Password is incorrect")
     
-login()
+# login()
+
+
+
+# Error handling
+# file handling
+# regex
+# datetime
